@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party No-Show Forecast</title>
+<meta name="description" content="Machine learning project (MIT 15.561, HW4): predicting no-shows at student parties in Basel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --night:#140a26; --text:#f1edf7; --muted:#b9b0c9; --line:rgba(255,255,255,.12);
+        --pink:#ff4fa3; --violet:#8b6cff; --cyan:#3fd8ff; --amber:#ffb547;
+        --panel:#ffffff; --panel-ink:#191919; --panel-muted:#5f5f5f; --panel-line:#e6e3ea; --panel-head:#f4f1f8; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--text); font:16px/1.65 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+       background: radial-gradient(1200px 700px at 80% 10%, rgba(139,108,255,.28), transparent 60%),
+                   radial-gradient(900px 600px at 5% 50%, rgba(214,79,255,.16), transparent 60%),
+                   radial-gradient(900px 600px at 90% 90%, rgba(91,63,255,.18), transparent 60%), var(--night);
+       background-attachment: fixed; }
+h1, h2, h3, .big, .kicker, nav { font-family:"Space Grotesk", "Inter", sans-serif; }
+a { color:var(--cyan); }
+strong { color:#fff; }
+.hero { position:relative; min-height:86vh; display:flex; align-items:flex-end; overflow:hidden; }
+.hero > img, .band > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+.hero::after { content:""; position:absolute; inset:0; z-index:1;
+               background:linear-gradient(180deg, rgba(20,10,38,.05) 0%, rgba(20,10,38,.35) 35%, rgba(20,10,38,.78) 62%, rgba(20,10,38,.92) 85%, var(--night) 100%); }
+.hero-inner { position:relative; z-index:2; }
+.hero-inner { position:relative; z-index:2; max-width:980px; width:100%; margin:0 auto; padding:120px 16px 40px; }
+.kicker { display:inline-block; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--text);
+          border:1px solid var(--line); background:rgba(13,10,20,.45); padding:6px 12px; border-radius:999px; }
+h1 { text-shadow:0 2px 24px rgba(20,10,38,.6); font-size:clamp(2.2rem, 6vw, 4.4rem); line-height:1.04; margin:18px 0 14px; letter-spacing:-.02em; font-weight:700; }
+h1 .glow { color:#ff6fc0; }
+.lede { font-size:1.15rem; color:#e6def2; max-width:700px; margin:0; }
+main { max-width:980px; margin:0 auto; padding:8px 16px 40px; }
+nav { position:sticky; top:0; z-index:5; margin:0 -16px 8px; padding:10px 16px; display:flex; gap:6px; overflow-x:auto;
+      background:rgba(20,10,38,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); font-size:.85rem; }
+nav a { color:var(--muted); text-decoration:none; white-space:nowrap; padding:4px 10px; border-radius:999px; }
+nav a:hover { color:#fff; background:rgba(255,255,255,.08); }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; margin:72px 0 16px; letter-spacing:-.01em; scroll-margin-top:64px; }
+h2 .num { display:inline-block; min-width:2.1em; margin-right:.4em; padding:.05em .45em; border-radius:10px; font-size:.7em; vertical-align:.15em; text-align:center;
+          color:#0d0a14; background:linear-gradient(135deg, var(--pink), var(--violet)); }
+h3 { font-size:1.12rem; margin:28px 0 8px; color:#fff; }
+p, li { color:var(--text); }
+ul, ol { padding-left:1.3em; }
+li { margin:4px 0; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin:28px 0 8px; }
+.tile { background:linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border:1px solid var(--line);
+        border-radius:18px; padding:18px 18px 16px; }
+.tile .big { font-size:2rem; font-weight:700; line-height:1.1; color:#fff; }
+.tile .small { font-size:.86rem; color:var(--muted); margin-top:6px; }
+figure { margin:24px 0; background:var(--panel); border-radius:18px; padding:16px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+figure img { width:100%; height:auto; display:block; border-radius:8px; }
+figcaption { font-size:.86rem; color:var(--panel-muted); margin-top:10px; }
+.table-wrap { overflow-x:auto; margin:18px 0 6px; background:var(--panel); border-radius:14px; box-shadow:0 10px 40px rgba(0,0,0,.30); }
+table { border-collapse:collapse; width:100%; font-size:.88rem; color:var(--panel-ink); }
+th, td { border-bottom:1px solid var(--panel-line); padding:8px 12px; text-align:left; vertical-align:top; }
+th { font-weight:600; color:var(--panel-muted); background:var(--panel-head); }
+tr:last-child td { border-bottom:0; }
+.caption { font-size:.82rem; color:var(--muted); margin:6px 2px 18px; }
+.box { border:1px solid rgba(255,181,71,.45); background:rgba(255,181,71,.08); padding:18px 22px; border-radius:16px; margin:24px 0; }
+.box h3 { margin-top:0; color:var(--amber); }
+code { font-size:.88em; background:rgba(255,255,255,.08); padding:1px 6px; border-radius:6px; color:#fff; }
+.band { position:relative; overflow:hidden; margin:56px 0 0; padding:150px 16px; text-align:center; }
+.band::after { content:""; position:absolute; inset:0; z-index:1;
+               background:linear-gradient(180deg, var(--night) 0%, rgba(20,10,38,.15) 22%, rgba(20,10,38,.30) 50%, rgba(20,10,38,.15) 78%, var(--night) 100%); }
+.band p { position:relative; z-index:2; text-shadow:0 2px 20px rgba(0,0,0,.6); }
+.band p { margin:0 auto; max-width:760px; font-family:"Space Grotesk", sans-serif; font-size:clamp(1.5rem, 4vw, 2.4rem); line-height:1.2; font-weight:600; color:#fff; }
+.band p span { color:var(--amber); }
+.photo-credit { position:absolute; right:16px; bottom:14px; z-index:3; font-size:.75rem; color:rgba(255,255,255,.8); background:rgba(20,10,38,.55); padding:3px 10px; border-radius:999px; }
+.hero .photo-credit { top:14px; bottom:auto; }
+footer { margin-top:72px; padding-top:20px; border-top:1px solid var(--line); font-size:.82rem; color:var(--muted); }
+@media (max-width:600px) { .hero { min-height:70vh; } .tile .big { font-size:1.7rem; } h2 { margin-top:56px; } }
+</style></head>
+<body>
+<header class="hero"><img src="img/night-1.jpg" alt="Crowd and lights at one of the analysed parties in Basel"><span class="photo-credit">Photo: party 4, 19 December 2025, Basel</span><div class="hero-inner">
+<span class="kicker">MIT 15.561 · Fall 2026 · HW4 · AI-assisted machine learning</span>
+<h1>Who <span class="glow">won't show up?</span><br>Forecasting no-shows at student parties in Basel</h1>
+<p class="lede">Every party sells out, yet some ticket holders never come. Knowing how many would let the organizer sell extra
+tickets at the door and plan security for the real crowd. This page shows what a machine learning model can and cannot do with
+8,992 tickets from 8 parties. On a normal night between 4.4% and 13.1% of tickets were never scanned (between 62 and 137 tickets a night); at the Halloween special it was 20.2%.</p>
+</div></header>
+<main>
+
+<nav><a href="#problem">Problem</a><a href="#data">Data</a><a href="#model">Model</a><a href="#evaluation">Evaluation</a>
+<a href="#results">Results</a><a href="#drivers">What matters</a><a href="#decision">Door tickets</a><a href="#failures">Where it fails</a>
+<a href="#robustness">Robustness</a><a href="#errors">Bad input</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a><a href="#ai">AI use</a></nav>
+
+<div class="tiles">
+  <div class="tile"><div class="big">4.4%–13.1%</div><div class="small">no-shows per normal party (62–137 tickets); 8.6% overall; party 8 (Halloween special): 20.2%</div></div>
+  <div class="tile"><div class="big">96 vs 65</div><div class="small">ML forecast vs real no-shows at party 7 (organizer's 10% rule: 147)</div></div>
+  <div class="tile"><div class="big">48 + 23</div><div class="small">cautious door tickets at parties 7 and 8: nobody over capacity, CHF 1,420 extra</div></div>
+  <div class="tile"><div class="big">36 vs 49 vs 63</div><div class="small">average miss per party in no-shows: ML vs ticket-type rule vs organizer's 10% rule (parties 7–8)</div></div>
+</div>
+</main>
+<section class="band" aria-label="Party atmosphere"><img src="img/night-2.jpg" alt="Guests dancing at one of the analysed parties in Basel"><span class="photo-credit">Photo: party 3, 3 October 2025, Basel</span>
+<p>Every party sells out.<br><span>Not every ticket walks through the door.</span></p></section>
+<main>
+
+<h2 id="problem"><span class="num">1</span>The problem and why it suits machine learning</h2>
+<p>An organizer runs about four student parties a year in Basel with up to 1,500 tickets each. All of them sell out. On the night,
+some tickets are never scanned at the door. Today the organizer assumes "about 10% won't come" but <strong>sells nothing extra</strong>,
+because turning people away or overcrowding the venue would badly damage the brand.</p>
+<p>The decision (how many extra tickets to sell at the door, CHF 20–25 each, and how much security to book) does not change who shows up;
+the value comes from <em>knowing</em> how many will. In the course's language this is a <strong>prediction ("umbrella") problem</strong>, not a
+causal ("rain dance") problem. If we wanted to <em>reduce</em> no-shows, for example with reminder messages, that would need an A/B test instead.</p>
+<p><strong>Can it be done without AI?</strong> Yes, with rules of thumb: "assume 10%" or "use last year's rate for each ticket type".
+Nobody can write down exact rules for who will skip a party, but past ticket sales contain examples with known answers (scanned or not).
+That makes it a supervised learning task: learn the pattern from <strong>data + answers</strong>, then predict new tickets.
+The question this project tests is whether that beats the rules of thumb.</p>
+
+<h2 id="data"><span class="num">2</span>The data</h2>
+<ul>
+<li><strong>Source:</strong> the organizer's own ticket export from the Eventfrog ticketing system (read-only API, pulled 10 Dec 2026),
+9,258 tickets from 8 parties, September 2024 to October 2026. Cancelled orders and blocked seats were already excluded.</li>
+<li><strong>Answer (label):</strong> a ticket is a <strong>no-show</strong> if it was never validly scanned by door staff with the entry app.</li>
+<li><strong>Removed:</strong> 266 guest-list and organizer-guest tickets (Crew 6, Giveaway 28, Guestlist 175, Other 43, Special Guest Release 14).
+These guests sometimes walk in with the organizer without a scan, so "not scanned" does not reliably mean "did not come".</li>
+<li><strong>Privacy:</strong> names, emails, addresses and Eventfrog IDs were removed before analysis. The published file additionally rounds purchase
+times to the hour, renumbers buyers and orders at random, and drops the check-in time. It is pseudonymized, not fully anonymous: someone with access to
+the ticketing account could still try to match rows.</li>
+<li><strong>Weather:</strong> from the <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo historical weather API</a>
+(archive-api.open-meteo.com) for Basel city centre (47.56° N, 7.59° E), local time, using its default ERA5 reanalysis (Copernicus/ECMWF), licensed CC BY 4.0.
+These are modelled grid values, not station measurements. <em>Rain</em> = any precipitation between 23:00 and 01:00 (the hourly values for 00:00 and 01:00,
+each covering the hour before); <em>temperature</em> = the average of the hourly values at 20:00, 21:00, 22:00 and 23:00.
+Both rainy nights were light drizzle (0.1–0.3 mm) that started after midnight; reanalysis can miss or blur such small local showers.</li>
+</ul>
+<figure><img src="figures/party_rates.png" alt="Bar chart of the no-show rate per party, ranging from 4.4% to 20.2%">
+<figcaption>No-show rates differ a lot between nights: from 4.4% (party 7) to 13.1% (party 2) on normal nights, so one fixed assumption such as 10% is too high on some nights and too low on others. Party 8 was the first Halloween party, on a Thursday, with five competing student parties in the city.</figcaption></figure>
+<figure><img src="figures/sellout.png" alt="Scatter plot: parties that sold out more days before the party had lower no-show rates">
+<figcaption>The organizer's explanation: once a party is sold out, people who can't go resell their ticket in university group chats, so the ticket still gets scanned.</figcaption></figure>
+<div class='table-wrap'><table><thead><tr><th>Party</th><th>Date</th><th>Day</th><th>Tickets</th><th>No-shows</th><th>Rate</th><th>Sold out (days before)</th><th>Evening temp. 20–23h (°C)</th><th>Rain 23–01h</th></tr></thead><tbody><tr><td>1</td><td>2024-09-27</td><td>Fri</td><td>1,140</td><td>91</td><td>8.0%</td><td>2.4</td><td>9.8</td><td>yes</td></tr><tr><td>2</td><td>2025-02-28</td><td>Fri</td><td>635</td><td>83</td><td>13.1%</td><td>0.3</td><td>2.4</td><td>no</td></tr><tr><td>3</td><td>2025-10-03</td><td>Fri</td><td>1,486</td><td>110</td><td>7.4%</td><td>4.0</td><td>10.6</td><td>no</td></tr><tr><td>4</td><td>2025-12-19</td><td>Fri</td><td>1,367</td><td>137</td><td>10.0%</td><td>0.2</td><td>6.6</td><td>yes</td></tr><tr><td>5</td><td>2026-03-06</td><td>Fri</td><td>1,084</td><td>62</td><td>5.7%</td><td>1.1</td><td>8.9</td><td>no</td></tr><tr><td>6</td><td>2026-04-17</td><td>Fri</td><td>1,370</td><td>135</td><td>9.9%</td><td>0.1</td><td>13.4</td><td>no</td></tr><tr><td>7</td><td>2026-10-02</td><td>Fri</td><td>1,470</td><td>65</td><td>4.4%</td><td>5.0</td><td>15.7</td><td>no</td></tr><tr><td>8</td><td>2026-10-29</td><td>Thu</td><td>440</td><td>89</td><td>20.2%</td><td>0.8</td><td>6.4</td><td>no</td></tr></tbody></table></div><p class='caption'>Data table for the two charts above. Party 8 = Halloween on a Thursday with five competing student parties.</p>
+
+<h2 id="model"><span class="num">3</span>Inputs, outputs and the model</h2>
+<p><strong>Input:</strong> one sold ticket, described by seven pieces of information, all known before the doors open.
+<strong>Output:</strong> the probability that nobody shows up with it. Adding up the probabilities gives the expected number of no-shows for the night.</p>
+<div class='table-wrap'><table><thead><tr><th>Input</th><th>Example</th><th>Known when</th></tr></thead><tbody><tr><td>Ticket type</td><td>Early Bird, Regular, Restock / last tickets</td><td>at purchase</td></tr><tr><td>Price paid (CHF)</td><td>14.90, 18.90, 23.90</td><td>at purchase</td></tr><tr><td>Days between purchase and party</td><td>12 days; bought on the party day</td><td>at purchase</td></tr><tr><td>Tickets in the same order</td><td>1 (alone), 4 (group of four)</td><td>at purchase</td></tr><tr><td>Buyer history</td><td>new buyer / always came / skipped before</td><td>from earlier parties only</td></tr><tr><td>Number of earlier parties bought for</td><td>0–5</td><td>from earlier parties only</td></tr><tr><td>Days the party was sold out</td><td>5.0 days before / still selling on the day</td><td>18:00 on the party day</td></tr></tbody></table></div>
+<p><strong>Deliberately left out:</strong> check-in time (it only exists for guests who came, so it would give away the answer); the buyer's gender and the weather (see <a href="#drivers">What matters</a>).</p>
+<h3>Model choice: logistic regression, compared with a random forest</h3>
+<p>The <strong>logistic regression</strong> works like a scorecard: each input adds or subtracts a fixed amount of risk, and the total becomes a probability.
+It is easy to explain and stays steady with little data. Strong shrinkage keeps its weights small unless the data clearly supports them.</p>
+<p>The <strong>random forest</strong> (500 decision trees asking yes/no questions) can find combinations such as "Early Bird and big group and bought months ahead",
+but it needs many more examples to tell real patterns from coincidences. With only 7,082 learning tickets and weak signals it did worse on every measure
+(AUC 0.58 vs 0.74). With only six learning parties it also used the sell-out timing to tell parties apart instead of learning a trend.</p>
+
+<h2 id="evaluation"><span class="num">4</span>How it was evaluated</h2>
+<ul>
+<li><strong>Split by party, in time order:</strong> learn from parties 1–6 (7,082 tickets), test on parties 7–8 (1,910 tickets).
+Never a random split of tickets: friends in one order tend to come or skip together, and the real use is predicting a future night.</li>
+<li><strong>Development check inside the learning parties:</strong> party 3 predicted from 1–2, party 4 from 1–3, party 5 from 1–4, party 6 from 1–5. Model choices were meant to be made here.</li>
+<li><strong>Measures:</strong> accuracy is misleading when only about 1 ticket in 12 is a no-show, so the page also reports the ranking quality (AUC), the hit rate among the riskiest 10% of tickets, and the error in the predicted number of no-shows per party, which is what the door decision uses.</li>
+</ul>
+<div class="box">
+<h3>How clean is this test? Three honest caveats</h3>
+<ol>
+<li><strong>The test parties were looked at several times during development.</strong> Results on parties 7 and 8 were seen while features, ticket exclusions and setups were still being changed. They are therefore not a fully untouched hold-out, and the numbers are probably somewhat optimistic.</li>
+<li><strong>"Days sold out" was added after seeing the party 7 error.</strong> The model over-predicted party 7, and the organizer explained that early sell-outs lead to ticket resales. Party 7 is therefore <em>not a clean test</em> of that feature. On the learning parties alone it was the best version of the logistic regression, but the next party will be the first real test.</li>
+<li><strong>On the learning parties alone, the simple rule was not beaten.</strong> Using a selection rule written down before the test parties were opened, but applied only afterwards (best calibration first), the ticket-type rule scored 0.0763 and the best logistic regression 0.0771 (lower is better). The ML advantage shows up on parties 7–8 only, and two test parties are a small sample.</li>
+</ol>
+</div>
+
+<h2 id="results"><span class="num">5</span>Results on the test parties</h2>
+<figure><img src="figures/forecasts.png" alt="Grouped bar chart of predicted and real no-shows for parties 7 and 8">
+<figcaption>Party 7: real 65; the ML model predicted 96, the 10% rule 147. Party 8: real 89; the methods predicted 38–48.</figcaption></figure>
+<div class='table-wrap'><table><thead><tr><th>Party</th><th>Real no-shows</th><th>Organizer&#x27;s 10% rule</th><th>Ticket-type rule</th><th>Logistic regression</th><th>Random forest</th></tr></thead><tbody><tr><td>7 (normal test)</td><td>65</td><td>147</td><td>122</td><td>96</td><td>120</td></tr><tr><td>8 (special case: Halloween, Thursday, 5 competing parties)</td><td>89</td><td>44</td><td>47</td><td>48</td><td>38</td></tr></tbody></table></div><p class='caption'>Data table for the chart above.</p>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Riskiest 10%: hit rate / share caught</th><th>AUC</th><th>Avg. miss per party</th></tr></thead><tbody><tr><td>Everyone shows up</td><td>91.9%</td><td>–</td><td>0%</td><td>9% / 11% (random)</td><td>0.50</td><td>77</td></tr><tr><td>Organizer&#x27;s rule: assume 10%</td><td>–</td><td>–</td><td>–</td><td>– (no ranking)</td><td>0.50</td><td>63</td></tr><tr><td>Ticket-type rule (no AI)</td><td>49.7%</td><td>11.5%</td><td>78.6%</td><td>25% / 31%</td><td>0.69</td><td>49</td></tr><tr><td>Logistic regression (main ML model)</td><td>75.5%</td><td>18.3%</td><td>59.1%</td><td>30% / 38%</td><td>0.74</td><td>36</td></tr><tr><td>Random forest (alternative ML)</td><td>52.5%</td><td>10.2%</td><td>63.0%</td><td>10% / 13%</td><td>0.58</td><td>53</td></tr></tbody></table></div><p class='caption'>Test parties 7 and 8 (1,910 tickets). Accuracy, precision and recall flag a ticket when its predicted risk is above the learning-party average (8.7%). AUC: 0.5 = coin flip, 1 = perfect ranking.</p>
+<h3>Confusion matrix: who was flagged, who was missed</h3>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Caught no-shows (true positive)</th><th>False alarms (false positive)</th><th>Missed no-shows (false negative)</th><th>Correctly &#x27;will show up&#x27; (true negative)</th></tr></thead><tbody><tr><td>Logistic regression (ML)</td><td>91</td><td>405</td><td>63</td><td>1351</td></tr><tr><td>Ticket-type rule (no AI)</td><td>121</td><td>928</td><td>33</td><td>828</td></tr></tbody></table></div><p class='caption'>Confusion matrix on the test parties 7–8 (1,910 tickets): a ticket is flagged as a likely no-show when its predicted risk is above the learning-party average (8.7%).</p>
+<ul>
+<li><strong>Does ML beat the non-AI approach?</strong> Modestly. The ML model misses the number of no-shows by 36 per party on average, against 49 for the ticket-type rule and 63 for the 10% rule. Among the riskiest 10% of tickets, 30% were real no-shows, against 25% for the rule and 9% for a random pick. That the gain is modest fits the lesson from the Fragile Families study in the course: complex models may not outperform simple models when the signal is weak.</li>
+<li><strong>Party by party</strong>, the ranking quality is lower than the combined number: AUC 0.63 on party 7 and 0.67 on party 8 (rule: 0.58 and 0.68). Pooling a quiet and a busy party flatters every method.</li>
+<li><strong>The accuracy trap:</strong> "everyone shows up" is 91.9% accurate and catches no no-show at all. The ML model's accuracy (75.5%) is lower on purpose: it deliberately flags risky tickets, so it raises some false alarms; for a rare outcome like a no-show, recall and AUC are the right measures, not accuracy.</li>
+<li><strong>Still far off on single nights:</strong> party 7 was over-predicted by 31 and party 8 under-predicted by 41.</li>
+</ul>
+
+<h2 id="drivers"><span class="num">6</span>What matters, and what about weather and gender?</h2>
+<figure><img src="figures/rates.png" alt="Two bar charts: no-show rate by ticket type and by buyer history">
+<figcaption>Cheap tickets bought early are skipped more often than expensive last-minute tickets; buyers who skipped before skip again.</figcaption></figure>
+<div class='table-wrap'><table><thead><tr><th>Information</th><th>Ranking alone (AUC)</th></tr></thead><tbody><tr><td>price</td><td>0.59</td></tr><tr><td>ticket type</td><td>0.57</td></tr><tr><td>gender (not in main model)</td><td>0.53</td></tr><tr><td>days between purchase and party</td><td>0.52</td></tr><tr><td>how many earlier parties</td><td>0.51</td></tr><tr><td>buyer history (came / skipped before)</td><td>0.50</td></tr><tr><td>weather (not in main model)</td><td>0.48</td></tr><tr><td>tickets in the same order</td><td>0.44</td></tr></tbody></table></div><p class='caption'>Each piece of information tested on its own, learning parties only (each party predicted from the ones before it). Below 0.50 means the pattern flips from party to party.</p>
+<p><strong>The most useful inputs on their own:</strong> price (0.59), ticket type (0.57)
+and days between purchase and party (0.52). Price and ticket type both say <em>when in the sales cycle</em> the ticket was bought: someone paying the last-phase price days before has decided to go;
+a cheap Early Bird bought two months ahead is easy to skip. Everything else is close to a coin flip on its own.
+<strong>Buyer history</strong> is a special case: buyers who skipped earlier parties skip again far more often (see the chart), but only 4.0% of learning tickets have such a history,
+so on its own it barely moves the overall ranking (0.50). It matters for few tickets, and it grows with every party.</p>
+<p><strong>Sell-out timing</strong> varies by night, not by ticket. Across parties 1–7 the correlation between days sold out and the no-show rate is -0.73 (on the learning parties 1–6 alone it is weaker, -0.56, because test party 7 is the most extreme point);
+among the five parties at the same venue it is -0.69, so it is not just a venue effect.</p>
+<p><strong>Weather</strong> was tested and left out. Warmer nights had fewer no-shows (correlation -0.74 across parties 1–7), but there are only seven nights to learn from,
+and warm nights are also semester-start nights. Inside the model it helped on parties 7–8 (average miss 25 instead of 36),
+but in setup B (learn from parties 1–5) the same model predicted only 30 no-shows for party 6, which really had 135. With seven nights it cannot be trusted yet.</p>
+<p><strong>Gender</strong> was tested and left out. Within each ticket type, men's tickets were no-shows more often (Regular: 12.2% vs 7.2% for women).
+But it did not improve the test results, it is only guessed from the buyer's first name, it describes the buyer rather than the guest, and it made the model unfair:
+with gender the model caught 39% of women's no-shows but 83% of men's; without it, 61% and 72%.</p>
+
+<h2 id="decision"><span class="num">7</span>From forecast to decision: how many door tickets?</h2>
+<p>Selling the full forecast would have been risky: at party 7 the ML forecast was 96, but only 65 people did not come,
+so <strong>31 people would have been over capacity</strong> (with the 10% rule: 82).
+The door number therefore has to be <strong>cautious</strong>. Each method gets a safety factor learned on the learning parties only: the lowest ratio of real to predicted no-shows seen there
+(ML model 0.50, ticket-type rule 0.65, 10% rule 0.57).</p>
+<figure><img src="figures/door_party7.png" alt="Bar chart of door tickets per policy at party 7 against the real number of no-shows">
+<figcaption>Only the cautious ML policy stays below the real number of no-shows at party 7. The safety factor comes from four learning parties, so it is a careful starting point, not a guarantee.</figcaption></figure>
+<div class='table-wrap'><table><thead><tr><th>Policy</th><th>Party 7: door tickets (over capacity)</th><th>Party 8: door tickets (over capacity)</th><th>Extra revenue, both nights (CHF)</th></tr></thead><tbody><tr><td>Today: sell nothing extra</td><td>0 (0)</td><td>0 (0)</td><td>0</td></tr><tr><td>Assume 10% (organizer&#x27;s rule): sell the full forecast</td><td>147 (82)</td><td>44 (0)</td><td>3,820</td></tr><tr><td>Assume 10% (organizer&#x27;s rule): cautious</td><td>84 (19)</td><td>25 (0)</td><td>2,180</td></tr><tr><td>Average rate per ticket type (non-AI): cautious</td><td>79 (14)</td><td>30 (0)</td><td>2,180</td></tr><tr><td>Logistic regression + days sold out: sell the full forecast</td><td>96 (31)</td><td>48 (0)</td><td>2,880</td></tr><tr><td>Logistic regression + days sold out: cautious</td><td>48 (0)</td><td>23 (0)</td><td>1,420</td></tr></tbody></table></div><p class='caption'>Door price assumed at CHF 20 (low end of 20–25). Real no-shows: party 7 = 65, party 8 = 89. Over capacity = door tickets minus real no-shows, if positive.</p>
+<p>With the cautious ML policy, the organizer would have sold 48 extra tickets at party 7 and 23 at party 8 with nobody over capacity.
+The cautious versions of the rules would have put 19 (10% rule) and 14 (ticket-type rule) people over capacity at party 7.</p>
+
+<h2 id="failures"><span class="num">8</span>Where it still fails</h2>
+<p><strong>Single no-shows that look like everyone else (irreducible error).</strong> At the above-average cut-off the model missed 63 of the
+154 test no-shows.
+97% of them held Regular or last-phase tickets and 75% were new buyers:
+they look exactly like a typical guest. A cold or a last-minute change of plans is not in any column; that part of no-shows cannot be predicted from ticket data. In the language of lecture 21 this is <em>irreducible error</em>: more data of the same kind will not remove it.</p>
+<p><strong>Whole nights (learning error).</strong> If every ticket were an independent coin flip, chance alone would explain the miss at only 2 of the 6 parties below.
+Something about the night itself moves everyone at once: competing events (party 8), the semester calendar, hype, the weather, and groups of friends deciding together.
+With only six learning nights the model cannot yet learn how nights differ, which is <em>learning error</em> in the sense of lecture 21: unlike irreducible error, it should shrink as more parties are recorded
+(and as night-level information such as the sell-out timing is added). Part of it may stay irreducible if the cause, such as a competing event, is not in the data.</p>
+<div class='table-wrap'><table><thead><tr><th>Party</th><th>Day</th><th>Predicted</th><th>Real</th><th>Chance-only range</th><th>Inside?</th></tr></thead><tbody><tr><td>3</td><td>Fri</td><td>133</td><td>110</td><td>111–154</td><td>no</td></tr><tr><td>4</td><td>Fri</td><td>136</td><td>137</td><td>114–158</td><td>yes</td></tr><tr><td>5</td><td>Fri</td><td>124</td><td>62</td><td>103–145</td><td>no</td></tr><tr><td>6</td><td>Fri</td><td>132</td><td>135</td><td>111–154</td><td>yes</td></tr><tr><td>7</td><td>Fri</td><td>96</td><td>65</td><td>77–115</td><td>no</td></tr><tr><td>8</td><td>Thu</td><td>48</td><td>89</td><td>35–61</td><td>no</td></tr></tbody></table></div><p class='caption'>Parties 3–6 are each predicted from the parties before them; 7–8 from parties 1–6. Chance-only range = ±2 standard deviations if every ticket were an independent coin flip with the model's probability.</p>
+
+<h2 id="robustness"><span class="num">9</span>Robustness checks</h2>
+<p>The same pipeline was rerun with party 8 left out (learn from 1–5, test on 6–7) and with the two parties at a different venue left out (learn from 1, 2, 3, 5, test on 7–8).
+The ML model stays modestly ahead of both rules; neither change improved the main result, so the main setup keeps all learning parties.</p>
+<div class='table-wrap'><table><thead><tr><th>Setup</th><th>ML ranking (AUC)</th><th>Rule ranking (AUC)</th><th>Avg. miss per party: ML / rule / 10%</th><th>Forecast vs real (ML)</th></tr></thead><tbody><tr><td>A: Learn from parties 1-6, test on 7-8</td><td>0.74</td><td>0.69</td><td>36 / 49 / 63</td><td>party 7: 96 vs 65, party 8: 48 vs 89</td></tr><tr><td>B: Party 8 left out: learn from 1-5, test on 6-7</td><td>0.66</td><td>0.61</td><td>14 / 31 / 42</td><td>party 6: 132 vs 135, party 7: 90 vs 65</td></tr><tr><td>C: Other-venue parties 4 and 6 left out: learn from 1, 2, 3, 5, test on 7-8</td><td>0.74</td><td>0.69</td><td>39 / 49 / 63</td><td>party 7: 94 vs 65, party 8: 41 vs 89</td></tr></tbody></table></div>
+
+<h2 id="errors"><span class="num">10</span>How the code handles bad or unexpected input</h2>
+<ul>
+<li>Missing required column, empty file, or no valid rows left: stops with a clear error naming the problem.</li>
+<li>Unknown ticket type: kept and scored like an average ticket, with a warning.</li>
+<li>Missing, non-numeric, negative or absurd price: replaced by a typical price, with a warning.</li>
+<li>Ticket bought after the party night, or an unreadable date: removed, with a warning (a purchase just after midnight during the party is valid).</li>
+<li>Guest-list and organizer-guest tickets: removed, with a warning.</li>
+<li>Leakage guards: the check-in time can never be a model input, history features only use earlier parties, and sell-out timing only uses sales before 18:00 on the party day.</li>
+</ul>
+<p>48 automated test cases (pytest) check these cases and the privacy rules for publishing.</p>
+
+<h2 id="limits"><span class="num">11</span>Limitations</h2>
+<ul>
+<li>Only eight parties: night-level effects (competition, season, weather, hype) cannot be learned yet. Each new party adds one example.</li>
+<li>Weather is modelled reanalysis data, not station measurements; both rainy nights were light drizzle (0.1–0.3 mm) after midnight, which reanalysis can miss or blur.</li>
+<li>The test parties were reused during development, and the sell-out feature was added after seeing party 7 (see the caveats above).</li>
+<li>"Not scanned" is an imperfect label: a guest let in without a scan counts as a no-show.</li>
+<li>Buyer history and gender describe the person who bought the ticket, not necessarily the guest who used it.</li>
+<li>The cautious door rule rests on four learning parties; it should be re-estimated after every party.</li>
+<li>Prediction is not causation: the model says which tickets are likely to be skipped, not why, or what would change it.</li>
+<li>Will it keep working, and will it work somewhere else? It was learned from one organizer's sold-out student parties in Basel. It should only be used for similar parties, and it should be re-estimated after each new party.</li>
+</ul>
+
+<h2 id="reproduce"><span class="num">12</span>Reproduce the results</h2>
+<p>Code, the pseudonymized data and step-by-step instructions are on GitHub: <a href="https://github.com/lcsansano/luciocar-15561-hw4">https://github.com/lcsansano/luciocar-15561-hw4</a>.
+One command, <code>python run_all.py</code>, rebuilds every number, chart and this page.</p>
+
+<h2 id="ai"><span class="num">13</span>AI use</h2>
+<ul>
+<li><strong>Claude Code</strong> (MIT Claude Enterprise, Claude Opus 5.5), the main coding agent: planned the pipeline, profiled the data,
+wrote and tested the code, ran the evaluations and built this page.</li>
+<li><strong>Claude</strong> (personal account), a separate chat for the organizer's event business with read-only access to the Eventfrog API:
+exported the ticket data, pseudonymized it (removed names, emails, addresses and Eventfrog IDs, numbered the buyers) and added the weather columns from Open-Meteo.</li>
+<li><strong>Claude</strong> (personal account), a separate planning chat: explained the assignment and course concepts (ML vs AI, prediction vs causation),
+helped choose the problem, did quick checks of the data file, suggested what to check (leakage, door sales after midnight, gender, guest tickets, splitting by party),
+reviewed the agent's results and this page, and suggested prompts. It did not write the code or the reflection.</li>
+<li><strong>The student's own decisions:</strong> the problem and the data, excluding guest tickets, dropping gender, keeping party 8 as a separate special case,
+the sell-out / resale idea, testing alternative splits as robustness checks and keeping the original setup, and the cautious door rule.</li>
+</ul>
+<p>The prompts are in the appendix of the reflection report.</p>
+
+<footer>Data: organizer's ticket export (pseudonymized). Weather: Open-Meteo, ERA5 by Copernicus/ECMWF (CC BY 4.0).
+Photos: real pictures from the organizer's student parties in Basel that are analysed on this page. Generated by <code>src/build_site.py</code>.</footer>
+</main></body></html>

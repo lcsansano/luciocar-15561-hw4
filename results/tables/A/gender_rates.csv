@@ -1,0 +1,10 @@
+tgroup,gender,tickets,noshow_rate
+Early Bird,female,463,0.12742980561555076
+Early Bird,male,285,0.14035087719298245
+Early Bird,unknown,160,0.2
+Regular,female,1328,0.07228915662650602
+Regular,male,860,0.12209302325581395
+Regular,unknown,563,0.09769094138543517
+Restock / last tickets,female,1234,0.041329011345218804
+Restock / last tickets,male,1384,0.07947976878612717
+Restock / last tickets,unknown,805,0.08695652173913043

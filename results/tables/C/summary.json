@@ -1,0 +1,20 @@
+{
+  "setup": "C",
+  "setup_label": "Other-venue parties 4 and 6 left out: learn from 1, 2, 3, 5, test on 7-8",
+  "train_parties": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "test_parties": [
+    7,
+    8
+  ],
+  "train_tickets": 4345,
+  "test_tickets": 1910,
+  "train_noshow_rate": 0.07963176064441888,
+  "test_noshow_rate": 0.0806282722513089,
+  "threshold": 0.07963176064441888,
+  "main_features": "+ sell-out (days sold out)"
+}

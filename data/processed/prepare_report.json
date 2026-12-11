@@ -1,0 +1,16 @@
+{
+  "raw_tickets": 9258,
+  "raw_noshows": 865,
+  "excluded_by_type": {
+    "Crew": 6,
+    "Giveaway": 28,
+    "Guestlist": 175,
+    "Other": 43,
+    "Special Guest Release": 14
+  },
+  "public_tickets": 8992,
+  "public_noshows": 772,
+  "warnings": [
+    "Removed 266 ticket(s) of excluded types (Crew, Giveaway, Guestlist, Other, Special Guest Release): scans are unreliable for them."
+  ]
+}

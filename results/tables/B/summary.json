@@ -1,0 +1,21 @@
+{
+  "setup": "B",
+  "setup_label": "Party 8 left out: learn from 1-5, test on 6-7",
+  "train_parties": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "test_parties": [
+    6,
+    7
+  ],
+  "train_tickets": 5712,
+  "test_tickets": 2840,
+  "train_noshow_rate": 0.08455882352941177,
+  "test_noshow_rate": 0.07042253521126761,
+  "threshold": 0.08455882352941177,
+  "main_features": "+ sell-out (days sold out)"
+}

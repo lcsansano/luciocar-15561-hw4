@@ -1,0 +1,11 @@
+party,ticket_group,price_chf,gender,history,lead_days,order_size,p
+7,Restock / last tickets,21.9,female,"repeat, always came",11,1,0.03750252243683063
+7,Restock / last tickets,21.9,male,"repeat, always came",11,1,0.04384162017924755
+7,Regular,18.9,female,new buyer,13,4,0.06929010511062071
+7,Regular,18.9,unknown,new buyer,18,2,0.07011427869267702
+7,Regular,18.9,unknown,new buyer,15,1,0.0706776821978401
+7,Regular,18.9,male,new buyer,19,1,0.07080372888584947
+6,Regular,15.0,unknown,new buyer,0,2,0.07767532076020917
+6,Regular,15.0,female,"repeat, always came",4,1,0.08186478372711113
+7,Early Bird,14.9,male,"repeat, always came",55,2,0.0819608934003325
+6,Regular,15.0,male,"repeat, always came",6,1,0.08208236371944938

@@ -1,0 +1,14 @@
+variable,value,tickets,noshow_rate
+ticket type,Early Bird,359,0.12534818941504178
+ticket type,Regular,1677,0.08407871198568873
+ticket type,Restock / last tickets,2309,0.0692940666955392
+buyer history,new buyer,3261,0.078196872125115
+buyer history,"repeat, always came",925,0.0745945945945946
+buyer history,"repeat, mostly no-shows",93,0.13978494623655913
+buyer history,"repeat, some no-shows",66,0.13636363636363635
+days before party,on party day/night,75,0.05333333333333334
+days before party,1-2 days,380,0.06315789473684211
+days before party,3-7 days,1242,0.07729468599033816
+days before party,8-14 days,1247,0.08500400962309543
+days before party,15-30 days,1246,0.07624398073836276
+days before party,over 30 days,155,0.13548387096774195

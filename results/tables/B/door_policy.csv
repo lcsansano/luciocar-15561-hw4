@@ -1,0 +1,15 @@
+policy,party,predicted,door_tickets,actual_noshows,over_capacity,empty_spots_left,extra_revenue_chf
+Today: sell nothing extra,7,,0,65,0,65,0
+Today: sell nothing extra,6,,0,135,0,135,0
+Assume 10% (organizer's rule): sell the full forecast,6,136.99999999999997,137,135,2,0,2740
+Assume 10% (organizer's rule): cautious,6,136.99999999999997,78,135,0,57,1560
+Assume 10% (organizer's rule): sell the full forecast,7,147.0,147,65,82,0,2940
+Assume 10% (organizer's rule): cautious,7,147.0,84,65,19,0,1680
+Average rate per ticket type (non-AI): sell the full forecast,6,128.95615300326062,129,135,0,6,2580
+Average rate per ticket type (non-AI): cautious,6,128.95615300326062,83,135,0,52,1660
+Average rate per ticket type (non-AI): sell the full forecast,7,120.8743571597972,121,65,56,0,2420
+Average rate per ticket type (non-AI): cautious,7,120.8743571597972,78,65,13,0,1560
+Logistic regression + days sold out: sell the full forecast,6,132.2702152362671,132,135,0,3,2640
+Logistic regression + days sold out: cautious,6,132.2702152362671,66,135,0,69,1320
+Logistic regression + days sold out: sell the full forecast,7,90.47691670188992,90,65,25,0,1800
+Logistic regression + days sold out: cautious,7,90.47691670188992,45,65,0,20,900

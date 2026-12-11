@@ -1,0 +1,22 @@
+{
+  "setup": "A",
+  "setup_label": "Learn from parties 1-6, test on 7-8",
+  "train_parties": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "test_parties": [
+    7,
+    8
+  ],
+  "train_tickets": 7082,
+  "test_tickets": 1910,
+  "train_noshow_rate": 0.08726348489127365,
+  "test_noshow_rate": 0.0806282722513089,
+  "threshold": 0.08726348489127365,
+  "main_features": "+ sell-out (days sold out)"
+}
