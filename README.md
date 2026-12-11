@@ -6,6 +6,22 @@ A machine learning project that estimates, for each sold ticket, the probability
 
 Every number, table, chart and the webpage itself is produced by the Python code in this repository from one input file, `data/processed/tickets.csv`. Nothing is typed in by hand.
 
+## Results at a glance
+
+Main model: **logistic regression** with ticket type, price, purchase timing, order size, buyer history and how early the party sold out (no weather, no gender). Learned on parties 1–6 (7,082 tickets), tested on parties 7–8 (1,910 tickets).
+
+| | Party 7 (normal test) | Party 8 (Halloween special case) | Average miss per party |
+|---|---|---|---|
+| Real no-shows | 65 | 89 | – |
+| Organizer's rule: assume 10% | 147 | 44 | 63 |
+| Average rate per ticket type (no AI) | 122 | 47 | 49 |
+| **Logistic regression (ML)** | **96** | **48** | **36** |
+| Random forest (ML alternative) | 120 | 38 | 53 |
+
+- Ranking quality (AUC) on parties 7–8: ML 0.74, ticket-type rule 0.69, random forest 0.58. Party by party it is lower: 0.63 (party 7) and 0.67 (party 8).
+- Door tickets: selling the full ML forecast would have put 31 people over capacity at party 7, so the page recommends a **cautious** number (safety factor learned on parties 3–6): 48 door tickets at party 7 and 23 at party 8, nobody over capacity.
+- Honest caveats (on the page): the test parties were looked at several times during development; "days sold out" was added after seeing the party 7 error, so party 7 is not a clean test for it; on the learning parties alone the simple ticket-type rule was not beaten.
+
 ## What is in this project
 
 | Question | Answer on the page |
@@ -58,7 +74,7 @@ macOS / Linux:
 
 Windows: `.venv\Scripts\python run_all.py`
 
-This takes about a minute. It rebuilds every table in `results/tables/`, every chart in `docs/figures/` and the page `docs/index.html`. Open `docs/index.html` in a browser to see the result.
+This takes about two minutes. It rebuilds every table in `results/tables/`, every chart in `docs/figures/` and the page `docs/index.html`. Open `docs/index.html` in a browser to see the result.
 
 ### 4. Run the tests
 
@@ -66,7 +82,9 @@ This takes about a minute. It rebuilds every table in `results/tables/`, every c
 .venv/bin/python -m pytest
 ```
 
-All tests should pass. The results are bit-for-bit reproducible: the random forest runs on one thread with a fixed seed, and a clean copy of this repository rebuilds identical tables, charts and page. They cover bad input (unknown ticket types, missing or impossible prices, purchases after the party, bad dates, missing columns, empty files), leakage guards, the train/test split and the privacy rules for publishing.
+All 48 tests should pass. They cover bad input (unknown ticket types, missing or impossible prices, purchases after the party, bad dates, missing columns, empty files, excluded guest tickets), leakage guards (no check-in time, history only from earlier parties, sell-out timing only from sales before 18:00 on the party day), the train/test split and the privacy rules for publishing.
+
+The results are bit-for-bit reproducible: the random forest runs on one thread with a fixed seed, and a clean copy of this repository rebuilds identical tables, charts and page.
 
 ## Which script produces what
 
@@ -122,6 +140,8 @@ How it was made from the organizer's Eventfrog export:
 
 This is **pseudonymized**, not fully anonymous: someone with access to the organizer's ticketing account could try to match rows. The raw export is not published.
 
+The two photos on the page (`docs/img/`) are real pictures from parties 3 and 4, published by the organizer with all file metadata removed.
+
 Weather data: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (archive-api.open-meteo.com), Basel city centre (47.56° N, 7.59° E), local time, default ERA5 reanalysis by Copernicus/ECMWF, licensed CC BY 4.0. Modelled grid values, not station data; both rainy nights were light drizzle (0.1–0.3 mm) after midnight, which reanalysis can miss.
 
 ## AI use
@@ -129,4 +149,4 @@ Weather data: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs
 - **Claude Code** (MIT Claude Enterprise, Claude Opus 5.5), main coding agent: planned the pipeline, profiled the data, wrote and tested the code, ran the evaluations, built the page.
 - **Claude** (personal account), separate chat with read-only Eventfrog API access: exported and pseudonymized the ticket data and added the Open-Meteo weather columns.
 - **Claude** (personal account), separate planning chat: explained the assignment and course concepts, helped choose the problem, suggested checks, reviewed results and the page, suggested prompts. It did not write the code or the reflection.
-- **Student's own decisions:** the problem and data, excluding guest tickets, dropping gender, party 8 as a special case, the sell-out/resale idea, rejecting a new split after seeing test results, the cautious door rule. Prompts are in the appendix of the reflection report.
+- **Student's own decisions:** the problem and data, excluding guest tickets, dropping gender, party 8 as a special case, the sell-out/resale idea, testing alternative splits as robustness checks and keeping the original setup, the cautious door rule. Prompts are in the appendix of the reflection report.
