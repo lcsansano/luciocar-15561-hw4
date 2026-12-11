@@ -758,7 +758,7 @@ One command, <code>python run_all.py</code>, rebuilds every number, chart and th
 <li><strong>Claude Code</strong> (MIT Claude Enterprise, Claude Opus 5.5), the main AI tool: explained the assignment and course concepts (ML vs AI, prediction vs causation),
 helped choose the problem, planned the pipeline, profiled the data, suggested what to check (leakage, door sales after midnight, gender, guest tickets, splitting by party),
 wrote and tested the code, ran the evaluations, reviewed the results and built this page. It did not write the reflection.</li>
-<li><strong>Claude Code</strong>, a separate session for the organizer's event business with read-only access to the Eventfrog API:
+<li><strong>Claude</strong> (personal account), a separate chat for the organizer's event business with read-only access to the Eventfrog API:
 exported the ticket data, pseudonymized it (removed names, emails, addresses and Eventfrog IDs, numbered the buyers) and added the weather columns from Open-Meteo.</li>
 <li><strong>The student's own decisions:</strong> the problem and the data, excluding guest tickets, dropping gender, keeping party 8 as a separate special case,
 the sell-out / resale idea, testing alternative splits as robustness checks and keeping the original setup, and the cautious door rule.</li>

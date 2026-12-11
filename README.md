@@ -147,5 +147,5 @@ Weather data: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs
 ## AI use
 
 - **Claude Code** (MIT Claude Enterprise, Claude Opus 5.5), main AI tool: explained the assignment and course concepts, helped choose the problem, planned the pipeline, profiled the data, suggested checks (leakage, door sales after midnight, gender, guest tickets, splitting by party), wrote and tested the code, ran the evaluations, reviewed the results, built the page. It did not write the reflection.
-- **Claude Code**, separate session with read-only Eventfrog API access: exported and pseudonymized the ticket data and added the Open-Meteo weather columns.
+- **Claude** (personal account), separate chat with read-only Eventfrog API access: exported and pseudonymized the ticket data and added the Open-Meteo weather columns.
 - **Student's own decisions:** the problem and data, excluding guest tickets, dropping gender, party 8 as a special case, the sell-out/resale idea, testing alternative splits as robustness checks and keeping the original setup, the cautious door rule.
