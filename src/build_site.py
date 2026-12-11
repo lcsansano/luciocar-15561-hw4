@@ -581,7 +581,7 @@ def build():
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head>
 <body>
-<header class="hero"><img src="img/night-1.jpg" alt="Crowd and lights at one of the analysed parties in Basel"><span class="photo-credit">Photo: party 4, 19 December 2025, Basel</span><div class="hero-inner">
+<header class="hero"><img src="img/night-1.jpg" alt="Crowd and lights at one of the analysed parties in Basel"><span class="photo-credit">Photo: one of the analysed parties in Basel</span><div class="hero-inner">
 <span class="kicker">MIT 15.561 · Fall 2026 · HW4 · AI-assisted machine learning</span>
 <h1>Who <span class="glow">won't show up?</span><br>Forecasting no-shows at student parties in Basel</h1>
 <p class="lede">Every party sells out, yet some ticket holders never come. Knowing how many would let the organizer sell extra
@@ -601,7 +601,7 @@ tickets at the door and plan security for the real crowd. This page shows what a
   <div class="tile"><div class="big">{m['party_count_error']:.0f} vs {r['party_count_error']:.0f} vs {ten['party_count_error']:.0f}</div><div class="small">average miss per party in no-shows: ML vs ticket-type rule vs organizer's 10% rule (parties 7–8)</div></div>
 </div>
 </main>
-<section class="band" aria-label="Party atmosphere"><img src="img/night-2.jpg" alt="Guests dancing at one of the analysed parties in Basel"><span class="photo-credit">Photo: party 3, 3 October 2025, Basel</span>
+<section class="band" aria-label="Party atmosphere"><img src="img/night-2.jpg" alt="Guests dancing at one of the analysed parties in Basel"><span class="photo-credit">Photo: one of the analysed parties in Basel</span>
 <p>Every party sells out.<br><span>Not every ticket walks through the door.</span></p></section>
 <main>
 

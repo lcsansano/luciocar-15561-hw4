@@ -140,7 +140,7 @@ How it was made from the organizer's Eventfrog export:
 
 This is **pseudonymized**, not fully anonymous: someone with access to the organizer's ticketing account could try to match rows. The raw export is not published.
 
-The two photos on the page (`docs/img/`) are real pictures from parties 3 and 4, published by the organizer with all file metadata removed.
+The two photos on the page (`docs/img/`) are real pictures from the analysed parties in Basel, published by the organizer with all file metadata removed.
 
 Weather data: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (archive-api.open-meteo.com), Basel city centre (47.56° N, 7.59° E), local time, default ERA5 reanalysis by Copernicus/ECMWF, licensed CC BY 4.0. Modelled grid values, not station data; both rainy nights were light drizzle (0.1–0.3 mm) after midnight, which reanalysis can miss.
 
