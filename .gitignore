@@ -1,0 +1,49 @@
+# --- PRIVACY: raw ticket exports contain guests' personal data (nFADP). ---
+# Never publish them. Only the anonymized files in data/processed/ go public.
+data/raw/
+*.xlsx
+*.xls
+*.csv
+!data/processed/*.csv
+!results/tables/*.csv
+
+# Original party photos (guests' faces, venue, photographer file names): never published.
+# Only the blurred, metadata-free copies in docs/img/ go public.
+pictures/
+
+# Course material and the assignment handout (MIT copyright, not part of the submission)
+input/
+*.pdf
+
+# Local notes (raw material for the reflection report)
+notes/
+
+# Secrets
+.env
+*.key
+
+# Claude Code working rules for this project (internal, not part of the submission)
+CLAUDE.md
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Python junk
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Excel lock files
+~$*
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
